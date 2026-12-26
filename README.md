@@ -1,10 +1,25 @@
 # Right Customer, Right Item: H&M fashion recommender
 
-Group project for **Recommendation Engines** (Bachelor in Data and Business Analytics, IE University, 2026–27).
+Which 12 products should a fashion retailer show each customer next week? This project trains on 3.66 million H&M purchases and tests on 68,984 customers in a later week.
 
-**Scenario:** We are the data science team at a fashion retailer that currently shows products in random order. We design, build and evaluate a recommender that does better, and present its business value to a non-technical CEO.
+It began as a five-person university project. I (Jade Beeks) later extended it with a model that learns how to order the team's recommendations.
 
-**Research question:** Compared with random display and a "trending now" baseline, how much more of next week's purchasing can a hybrid recommender capture across new, light and regular customers? What does it trade off in diversity and catalogue coverage?
+![Left: on the test week, MAP@12 is 0.0072 for trending now, 0.0232 for buy again, 0.0278 for the team hybrid and 0.0317 for the learned ranker. Right: the extension beats the team hybrid in each of four earlier weeks.](reports/figures/ranker_results.png)
+
+| Test week | Ranking quality (MAP@12) | Customers who bought something from their 12 |
+|---|---|---|
+| Trending now | 0.0072 | 6.1% |
+| Buy again | 0.0232 | 10.4% |
+| Team hybrid | 0.0278 | 11.0% |
+| **Learned ranker (extension)** | **0.0317** | **12.8%** |
+
+**What the results say**
+- **Repeat purchases are the bar to beat.** Simply showing people what they bought before scores more than three times as high as showing best sellers.
+- **Learning the order helps.** The ranker beats the team's fixed 50/50 blend by 14% on the test week.
+- **It doesn't help everyone.** The ranker did worse for customers with no history, so the final version gives them best sellers for their age group.
+- **This is offline evidence.** It shows better matches with real purchases, not extra sales. The [A/B test plan](docs/ab_test_plan.md) describes how to check that.
+
+MAP@12 rewards putting products the customer went on to buy near the top of their 12.
 
 ## Extension after the group project
 
@@ -20,10 +35,20 @@ The ranker alone did worse for customers with no purchase history, so the final 
 | | Files |
 |---|---|
 | Team project | everything not listed below |
-| Added afterwards | `ranker.py`, `run_ranker.py`, `backtest.py`, `docs/ranker.md`, their tests and result files |
+| Added afterwards | `ranker.py`, `run_ranker.py`, `backtest.py`, `plot_results.py`, `docs/ranker.md`, their tests, results and chart |
 | Completed afterwards | `business.py` and its tests, and the A/B test, architecture and ethics notes in `docs/` |
 
-## Team
+## The team project
+
+Group project for **Recommendation Engines** (Bachelor in Data and Business Analytics, IE University, 2026-27).
+
+**Scenario:** We are the data science team at a fashion retailer that currently shows products in random order. We design, build and evaluate a recommender that does better, and present its business value to a non-technical CEO.
+
+**Research question:** Compared with random display and a "trending now" baseline, how much more of next week's purchasing can a hybrid recommender capture across new, light and regular customers? What does it trade off in diversity and catalogue coverage?
+
+The full report, with all outputs, is [HM_Recommender_System.ipynb](HM_Recommender_System.ipynb).
+
+### Team
 
 See **[ROLES.md](ROLES.md)** for each member's full responsibilities.
 
@@ -38,11 +63,15 @@ See **[ROLES.md](ROLES.md)** for each member's full responsibilities.
 ## How the system works
 
 ```
-                     ┌─ new customer (0 purchases)   → trends for their age band      (Member 2)
-recommend(customer) ─┼─ light customer (1–4)          → content-based + trends         (Members 4 + 2)
-                     └─ regular customer (5+)         → collaborative filtering/hybrid (Members 3 + 5)
-new products (no sales yet)                           → content similarity             (Member 4)
+                       new customer (0 purchases)  → best sellers for their age band
+recommend(customer) ──┤
+                       light (1-4) and regular (5+)
+                         1. four team models each suggest 50 products:
+                            content + trends, buy again, trending, item-to-item
+                         2. extension: a LightGBM model orders them, top 12 shown
 ```
+
+The team's own final system uses the same route for new customers, and a fixed 50/50 blend of content + trends and buy again for everyone else. Products with no sales yet are handled separately, by content similarity (notebook 04).
 
 All models share one interface (`src/hm_recsys/base.py`) and one scoring function (`src/hm_recsys/evaluation.py`).
 
@@ -52,9 +81,10 @@ All models share one interface (`src/hm_recsys/base.py`) and one scoring functio
 ├── data/
 │   ├── raw/                  Kaggle CSVs go here (not in git)
 │   └── processed/            shared train/test split (not in git)
-├── docs/                     data dictionary, A/B test plan, architecture, ethics
+├── HM_Recommender_System.ipynb   the team's full report, with outputs
+├── docs/                     data dictionary, A/B test plan, architecture, ethics, ranker
 ├── notebooks/
-│   ├── 00_main_pipeline.ipynb               end-to-end run (Members 1 + 5)
+│   ├── 00_main_pipeline.ipynb               early outline; see the full report instead
 │   ├── 01_eda.ipynb                         Member 1
 │   ├── 02_baselines.ipynb                   Member 2
 │   ├── 03_collaborative_filtering.ipynb     Member 3
@@ -69,7 +99,8 @@ All models share one interface (`src/hm_recsys/base.py`) and one scoring functio
 │   ├── download_data.sh      downloads the dataset from Kaggle
 │   ├── prepare_data.py       creates the training and testing datasets
 │   ├── run_ranker.py         extension: compares the ranker with the team's models
-│   └── backtest.py           extension: repeats the comparison on four earlier weeks
+│   ├── backtest.py           extension: repeats the comparison on four earlier weeks
+│   └── plot_results.py       extension: draws the chart above from the saved results
 ├── src/hm_recsys/            reusable code, one module per role
 └── tests/                    automated data and evaluation tests
 ```
@@ -77,7 +108,18 @@ All models share one interface (`src/hm_recsys/base.py`) and one scoring functio
 ## Getting started
 
 1. Read **[data/README.md](data/README.md)**. You need a Kaggle account and must accept the competition rules.
-2. Follow the setup in **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+2. Install, prepare the data and reproduce the results:
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+bash scripts/download_data.sh
+python scripts/prepare_data.py
+python scripts/run_ranker.py     # about 10 minutes on a laptop
+python scripts/backtest.py       # about 5 minutes
+```
+
+On a Mac, LightGBM may also need `brew install libomp`. Notebook 05 and the full report also use `recmetrics`, which asks for an older pandas: install it with `pip install --no-deps recmetrics funcsigs plotly`.
 
 ## Dataset
 
