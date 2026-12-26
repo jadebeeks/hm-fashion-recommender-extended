@@ -4,6 +4,8 @@ Which 12 products should a fashion retailer show each customer next week? This p
 
 It began as a five-person university project. I (Jade Beeks) later extended it with a model that learns how to order the team's recommendations.
 
+**[Try the interactive demo](https://jadebeeks.github.io/hm-fashion-recommender-extended/demo/)**: pick a made-up shopper and compare what each model would show them.
+
 ![Left: on the test week, MAP@12 is 0.0072 for trending now, 0.0232 for buy again, 0.0278 for the team hybrid and 0.0317 for the learned ranker. Right: the extension beats the team hybrid in each of four earlier weeks.](reports/figures/ranker_results.png)
 
 | Test week | Ranking quality (MAP@12) | Customers who bought something from their 12 |
@@ -36,7 +38,7 @@ The ranker alone did worse for customers with no purchase history, so the final 
 | | Files |
 |---|---|
 | Team project | everything not listed below |
-| Added afterwards | `ranker.py`, `run_ranker.py`, `backtest.py`, `plot_results.py`, `docs/ranker.md`, their tests, results and chart |
+| Added afterwards | `ranker.py`, `run_ranker.py`, `backtest.py`, `plot_results.py`, `build_demo.py`, `docs/ranker.md`, `docs/demo/`, their tests, results and chart |
 | Completed afterwards | `business.py` and its tests, and the A/B test, architecture and ethics notes in `docs/` |
 
 ## The team project
@@ -101,7 +103,8 @@ All models share one interface (`src/hm_recsys/base.py`) and one scoring functio
 │   ├── prepare_data.py       creates the training and testing datasets
 │   ├── run_ranker.py         extension: compares the ranker with the team's models
 │   ├── backtest.py           extension: repeats the comparison on four earlier weeks
-│   └── plot_results.py       extension: draws the chart above from the saved results
+│   ├── plot_results.py       extension: draws the chart above from the saved results
+│   └── build_demo.py         extension: builds the demo data from a made-up shop
 ├── src/hm_recsys/            reusable code, one module per role
 └── tests/                    automated data and evaluation tests
 ```
