@@ -40,7 +40,22 @@ Averages over the same four earlier weeks:
 
 The ranker is more accurate, but it shows a narrower part of the catalogue. Each customer's list stays about as varied as before. A retailer that wants to sell more of its range should weigh this against the accuracy gain and watch coverage in the A/B test.
 
-**Where the next gain is:** the candidate lists contain only 14% of the products a customer goes on to buy, on average. Better ordering cannot recover the other 86%, so better candidates matter more than more tuning.
+**What limits it:** the candidate lists contain only 14% of the products a customer goes on to buy, on average. Better ordering cannot recover the other 86%.
+
+## What didn't help: more candidate sources
+
+Two extra sources were tried to raise that 14%: other colours of products the customer had already bought, and recent best sellers in their favourite departments. The rule was set before seeing any results: choose the best option on three weeks (starting 2020-08-19 to 2020-09-02), adopt it only if the 95% interval of its gain is above zero, and use the week of 2020-09-09 as a last check.
+
+| Average of the three weeks | MAP@12 | 95% interval of the gain | Candidate recall | Coverage | Discovery rate |
+|---|---|---|---|---|---|
+| Current routed ranker | 0.02631 | | 14.0% | 26.5% | 7.3% |
+| + other colours | 0.02639 | -0.00023 to +0.00039 | 14.3% | 26.5% | 7.4% |
+| + department trends | 0.02623 | -0.00038 to +0.00021 | 15.0% | 26.1% | 7.5% |
+| + both | 0.02626 | -0.00037 to +0.00027 | 15.4% | 26.4% | 7.5% |
+
+Discovery rate is the share of returning customers with a match on an article they had never bought.
+
+**None was adopted.** The sources found slightly more of the right products, but the ranker did not turn that into a clear gain. In the check week, other colours scored 2.2% higher (0.0308 against 0.0301, interval 0.0001 to 0.0013). That is encouraging, but it is one week, and it did not meet the rule. The experiment code is not in this repository.
 
 ## The idea
 
