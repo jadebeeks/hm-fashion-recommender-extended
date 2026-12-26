@@ -82,5 +82,23 @@
       ],
       "weeks_better": 4
     }
-  }
+  },
+  "variety": {
+    "Team hybrid": {
+      "coverage": 0.42801355371816746,
+      "gini": 0.8105897077733559,
+      "diversity": 0.26475624999999964
+    },
+    "Learned ranker": {
+      "coverage": 0.255155611295087,
+      "gini": 0.8835483135262062,
+      "diversity": 0.27239166666666353
+    },
+    "Routed ranker": {
+      "coverage": 0.255155611295087,
+      "gini": 0.8837225022447827,
+      "diversity": 0.2561343749999939
+    }
+  },
+  "candidate_recall": 0.14320444208688965
 }

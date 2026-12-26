@@ -12,7 +12,8 @@ import pandas as pd
 
 from hm_recsys.baselines import BuyAgainRecommender, NewCustomerRecommender
 from hm_recsys.data import PROCESSED_DIR, RAW_DIR, assign_segments
-from hm_recsys.evaluation import average_precision_at_k
+from hm_recsys.evaluation import (average_precision_at_k, catalog_coverage, gini_index,
+                                  intra_list_diversity, recall_at_k)
 from hm_recsys.hybrid import SwitchingHybrid, WeightedHybrid
 from hm_recsys.ranker import TREND_WEEKS, CandidateRanker, default_generators, routed_ranker
 
@@ -31,8 +32,8 @@ def team_hybrid():
     return SwitchingHybrid(new, mixed, mixed)
 
 
-def run_fold(weeks_back: int) -> pd.DataFrame:
-    """Average precision of every model for each sampled customer of one hidden week."""
+def run_fold(weeks_back: int) -> tuple[pd.DataFrame, pd.DataFrame, float]:
+    """Score one hidden week: average precision per customer, variety per model, candidate recall."""
     data = pd.read_parquet(PROCESSED_DIR / "train.parquet")
     data["t_dat"] = pd.to_datetime(data["t_dat"])
     data["customer_id"] = data["customer_id"].astype(str)
@@ -53,10 +54,21 @@ def run_fold(weeks_back: int) -> pd.DataFrame:
               "Routed ranker": routed}
     table = pd.DataFrame({"week": first.date().isoformat(), "customer_id": ids,
                           "segment": assign_segments(history, pd.Series(ids)).astype(str)})
+    on_sale = history["article_id"].nunique()
+    variety = {}
     for name, model in models.items():
         lists = model.recommend_all(ids, k=12)
         table[name] = [average_precision_at_k(actual[c], lists[c]) for c in ids]
-    return table
+        variety[name] = {"coverage": catalog_coverage(lists, on_sale), "gini": gini_index(lists),
+                         "diversity": intra_list_diversity(lists, articles)}
+
+    # Share of purchases found anywhere in the candidates: the most any ranker could reach.
+    found = {}
+    for start in range(0, len(ids), 5_000):
+        pairs = routed.regular_model.snapshot_.candidates(ids[start:start + 5_000])
+        found.update(pairs.groupby("customer_id")["article_id"].agg(list))
+    ceiling = recall_at_k(actual.to_dict(), found, k=max(map(len, found.values())))
+    return table, pd.DataFrame(variety).T.rename_axis("model"), ceiling
 
 
 def paired_interval(difference: pd.Series, draws: int = 2000) -> list[float]:
@@ -69,7 +81,10 @@ def paired_interval(difference: pd.Series, draws: int = 2000) -> list[float]:
 
 if __name__ == "__main__":
     with ProcessPoolExecutor(WORKERS) as pool:
-        rows = pd.concat(pool.map(run_fold, range(FOLDS)), ignore_index=True)
+        folds = list(pool.map(run_fold, range(FOLDS)))
+    rows = pd.concat([table for table, _, _ in folds], ignore_index=True)
+    variety = pd.concat([v for _, v, _ in folds]).groupby(level="model", sort=False).mean()
+    ceiling = float(np.mean([c for _, _, c in folds]))
     names = ["Team hybrid", "Learned ranker", "Routed ranker"]
     by_week = rows.groupby("week")[names].mean()
     by_segment = rows.groupby("segment")[names].mean()
@@ -82,8 +97,10 @@ if __name__ == "__main__":
                                       "weeks_better": int((by_week[name] > by_week[base]).sum())}
     print(f"MAP@12 by hidden week\n{by_week.round(4)}\n\nBy customer group\n{by_segment.round(4)}")
     print(json.dumps(gains, indent=2))
+    print(f"\nVariety, average of the weeks\n{variety.round(4)}\n\nCandidate recall: {ceiling:.4f}")
     OUT.write_text(json.dumps({
         "customers_per_week": rows.groupby("week").size().to_dict(),
         "overall": rows[names].mean().to_dict(),
         "by_week": by_week.to_dict("index"), "by_segment": by_segment.to_dict("index"),
-        "segment_sizes": rows["segment"].value_counts().to_dict(), "gains": gains}, indent=2))
+        "segment_sizes": rows["segment"].value_counts().to_dict(), "gains": gains,
+        "variety": variety.to_dict("index"), "candidate_recall": ceiling}, indent=2))

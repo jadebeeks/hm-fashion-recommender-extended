@@ -28,6 +28,20 @@ The ranker scored 14% higher than the team hybrid overall, but 11% lower for new
 - The route itself adds little: about 1% over the ranker alone (interval 0.00003 to 0.00047). Its main benefit is that new customers no longer get worse lists than before.
 - The routed ranker has **not** been scored on the test week.
 
+## What it trades away
+
+Averages over the same four earlier weeks:
+
+| | Team hybrid | Routed ranker |
+|---|---|---|
+| Catalogue coverage (share of sold products shown to anyone) | 42.8% | 25.5% |
+| Gini (higher = attention on fewer products) | 0.81 | 0.88 |
+| Diversity (product groups per list, divided by 12) | 0.26 | 0.26 |
+
+The ranker is more accurate, but it shows a narrower part of the catalogue. Each customer's list stays about as varied as before. A retailer that wants to sell more of its range should weigh this against the accuracy gain and watch coverage in the A/B test.
+
+**Where the next gain is:** the candidate lists contain only 14% of the products a customer goes on to buy, on average. Better ordering cannot recover the other 86%, so better candidates matter more than more tuning.
+
 ## The idea
 
 The team's hybrid blends two ranked lists with fixed 50/50 weights. The ranker learns from past weeks how much to trust each list, and combines that with facts about the customer and the product.
@@ -69,7 +83,7 @@ python scripts/run_ranker.py    # test-week comparison, about 10 minutes on a la
 python scripts/backtest.py      # four earlier weeks, about 5 minutes
 ```
 
-## Questions to be ready for
+## Design questions
 
 - **Why two stages?** Scoring every product for every customer is too slow. Simple models narrow about 40,000 products to at most 200, then a stronger model orders them.
 - **Why LambdaRank?** The metric depends on order near the top of the list. LambdaRank trains on pairs within one customer's list and weights mistakes near the top more heavily.

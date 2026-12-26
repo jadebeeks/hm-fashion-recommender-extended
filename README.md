@@ -17,6 +17,7 @@ It began as a five-person university project. I (Jade Beeks) later extended it w
 - **Repeat purchases are the bar to beat.** Simply showing people what they bought before scores more than three times as high as showing best sellers.
 - **Learning the order helps.** The ranker beats the team's fixed 50/50 blend by 14% on the test week.
 - **It doesn't help everyone.** The ranker did worse for customers with no history, so the final version gives them best sellers for their age group.
+- **Accuracy costs variety.** On four earlier weeks, the final version showed 26% of the catalogue, against 43% for the team hybrid. [More on this](docs/ranker.md#what-it-trades-away).
 - **This is offline evidence.** It shows better matches with real purchases, not extra sales. The [A/B test plan](docs/ab_test_plan.md) describes how to check that.
 
 MAP@12 rewards putting products the customer went on to buy near the top of their 12.
