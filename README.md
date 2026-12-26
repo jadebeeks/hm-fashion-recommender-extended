@@ -6,6 +6,23 @@ Group project for **Recommendation Engines** (Bachelor in Data and Business Anal
 
 **Research question:** Compared with random display and a "trending now" baseline, how much more of next week's purchasing can a hybrid recommender capture across new, light and regular customers? What does it trade off in diversity and catalogue coverage?
 
+## Extension after the group project
+
+The recommender was built by a team of five. After the project ended, Jade Beeks added a second stage: a LightGBM model that learns how to order the products the team's models suggest.
+
+| MAP@12 | Team hybrid | Extension | Change |
+|---|---|---|---|
+| Test week, 68,984 customers | 0.0278 | 0.0317 (learned ranker) | +14% |
+| Average of four earlier weeks, 20,000 customers each | 0.0243 | 0.0273 (ranker + new-customer route) | +12% |
+
+The ranker alone did worse for customers with no purchase history, so the final version keeps the team's age-band trends for them. These are offline results: they show better matches with past purchases, not extra sales. Method, results by customer group and limits: **[docs/ranker.md](docs/ranker.md)**.
+
+| | Files |
+|---|---|
+| Team project | everything not listed below |
+| Added afterwards | `ranker.py`, `run_ranker.py`, `backtest.py`, `docs/ranker.md`, their tests and result files |
+| Completed afterwards | `business.py` and its tests, and the A/B test, architecture and ethics notes in `docs/` |
+
 ## Team
 
 See **[ROLES.md](ROLES.md)** for each member's full responsibilities.
@@ -44,11 +61,15 @@ All models share one interface (`src/hm_recsys/base.py`) and one scoring functio
 │   ├── 04_content_based.ipynb               Member 4
 │   └── 05_hybrid_and_business_value.ipynb   Member 5
 ├── reports/
+│   ├── ranker_results.json   test-week scores for the extension
+│   ├── backtest_results.json scores on four earlier weeks
 │   ├── figures/              charts for the slides
 │   └── presentation/         the CEO deck
 ├── scripts/
 │   ├── download_data.sh      downloads the dataset from Kaggle
-│   └── prepare_data.py       creates the training and testing datasets
+│   ├── prepare_data.py       creates the training and testing datasets
+│   ├── run_ranker.py         extension: compares the ranker with the team's models
+│   └── backtest.py           extension: repeats the comparison on four earlier weeks
 ├── src/hm_recsys/            reusable code, one module per role
 └── tests/                    automated data and evaluation tests
 ```
@@ -107,7 +128,7 @@ The notebook also covers customer segmentation, new-item cold starts, missing va
 
 ## Testing
 
-Automated tests are provided for the data preparation and evaluation functions.
+Automated tests cover the data preparation, evaluation, recommenders, business value functions and ranker.
 
 To run the tests:
 
@@ -115,7 +136,7 @@ To run the tests:
 python -m pytest -q
 ```
 
-All 16 implemented automated tests passed during development.
+113 tests pass. One more is skipped unless the optional `spacy` package is installed.
 
 ## AI use
 

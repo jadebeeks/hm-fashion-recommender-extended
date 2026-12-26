@@ -1,0 +1,86 @@
+{
+  "customers_per_week": {
+    "2020-08-19": 20000,
+    "2020-08-26": 20000,
+    "2020-09-02": 20000,
+    "2020-09-09": 20000
+  },
+  "overall": {
+    "Team hybrid": 0.024335612951904246,
+    "Learned ranker": 0.027025320933645878,
+    "Routed ranker": 0.027269573383075108
+  },
+  "by_week": {
+    "2020-08-19": {
+      "Team hybrid": 0.023164630117267295,
+      "Learned ranker": 0.0245606790248392,
+      "Routed ranker": 0.025038585697992083
+    },
+    "2020-08-26": {
+      "Team hybrid": 0.021066564134829015,
+      "Learned ranker": 0.02338805630438585,
+      "Routed ranker": 0.023520232278984442
+    },
+    "2020-09-02": {
+      "Team hybrid": 0.0263156634039061,
+      "Learned ranker": 0.03015430824621707,
+      "Routed ranker": 0.030386175434253898
+    },
+    "2020-09-09": {
+      "Team hybrid": 0.02679559415161458,
+      "Learned ranker": 0.029998240159141404,
+      "Routed ranker": 0.030133300121070003
+    }
+  },
+  "by_segment": {
+    "light": {
+      "Team hybrid": 0.03388749145392527,
+      "Learned ranker": 0.03726062029509563,
+      "Routed ranker": 0.03726062029509563
+    },
+    "new": {
+      "Team hybrid": 0.008079525835585674,
+      "Learned ranker": 0.007330428808392334,
+      "Routed ranker": 0.008079525835585674
+    },
+    "regular": {
+      "Team hybrid": 0.031233039216605318,
+      "Learned ranker": 0.03614878233620924,
+      "Routed ranker": 0.03614878233620924
+    }
+  },
+  "segment_sizes": {
+    "regular": 34263,
+    "new": 26085,
+    "light": 19652
+  },
+  "gains": {
+    "Learned ranker vs Team hybrid": {
+      "mean": 0.002689707981741633,
+      "relative": 0.11052559009125615,
+      "interval_95": [
+        0.0022283698295225986,
+        0.0031324401488436043
+      ],
+      "weeks_better": 4
+    },
+    "Routed ranker vs Team hybrid": {
+      "mean": 0.0029339604311708614,
+      "relative": 0.12056242170556386,
+      "interval_95": [
+        0.002529396334970895,
+        0.00333667631551102
+      ],
+      "weeks_better": 4
+    },
+    "Routed ranker vs Learned ranker": {
+      "mean": 0.0002442524494292284,
+      "relative": 0.009037911151136042,
+      "interval_95": [
+        2.954216548545974e-05,
+        0.0004690778352682995
+      ],
+      "weeks_better": 4
+    }
+  }
+}

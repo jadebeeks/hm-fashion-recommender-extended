@@ -1,0 +1,77 @@
+# Learned ranking model
+
+This is an extension that Jade Beeks added after the group project. The candidate models were built by the team: buy again and trending (Member 2), item-to-item (Member 3) and content (Member 4). The code is in `src/hm_recsys/ranker.py`.
+
+## Results
+
+**Test week** (2020-09-16 to 2020-09-22, 68,984 customers who bought that week), from `scripts/run_ranker.py`:
+
+| MAP@12 | All | New | Light | Regular |
+|---|---|---|---|---|
+| Buy again | 0.0232 | 0.0092 | 0.0346 | 0.0261 |
+| Team hybrid | 0.0278 | **0.0092** | 0.0388 | 0.0335 |
+| Learned ranker | **0.0317** | 0.0082 | **0.0424** | **0.0405** |
+
+The ranker scored 14% higher than the team hybrid overall, but 11% lower for new customers. They have no purchase history, so most of its features are empty for them.
+
+**The fix: route new customers to the team's age-band trends** (`routed_ranker`). The test week had already been used, so this was checked on four earlier weeks instead, with 20,000 customers in each, using `scripts/backtest.py`:
+
+| MAP@12, week starting | Team hybrid | Learned ranker | Routed ranker |
+|---|---|---|---|
+| 2020-08-19 | 0.0232 | 0.0246 | **0.0250** |
+| 2020-08-26 | 0.0211 | 0.0234 | **0.0235** |
+| 2020-09-02 | 0.0263 | 0.0302 | **0.0304** |
+| 2020-09-09 | 0.0268 | 0.0300 | **0.0301** |
+| **Average** | 0.0243 | 0.0270 | **0.0273** |
+
+- The routed ranker beat the team hybrid in all four weeks, by 12% on average (95% bootstrap interval for the MAP@12 gain: 0.0025 to 0.0033).
+- The route itself adds little: about 1% over the ranker alone (interval 0.00003 to 0.00047). Its main benefit is that new customers no longer get worse lists than before.
+- The routed ranker has **not** been scored on the test week.
+
+## The idea
+
+The team's hybrid blends two ranked lists with fixed 50/50 weights. The ranker learns from past weeks how much to trust each list, and combines that with facts about the customer and the product.
+
+1. **Candidates.** Four existing models each suggest 50 products per customer: content + trends, buy again, trending by age band, and item-to-item.
+2. **Ranking.** A LightGBM model scores each suggested product for that customer. The top 12 are shown.
+
+## What it learns from
+
+| Feature group | Examples |
+|---|---|
+| Suggestions | Position in each model's list, how many models suggested it |
+| Customer and product | Times bought, days since bought, times bought in another colour |
+| Product | Buyers in the last 7 and 14 days, whether sales are rising, price, days on sale |
+| Customer | Age, number of purchases, days since the last one, usual price |
+
+## How leakage is avoided
+
+- The last training weeks are "label weeks". For each one, the models and features are rebuilt using only earlier purchases, and the label is what the customer bought that week.
+- Settings are chosen on the last training week. `run_ranker.py` scores the test week once, at the end. `backtest.py` never loads it.
+- `tests/test_ranker.py` changes the later purchases and checks that the features stay the same.
+
+## Limits
+
+- It can only reorder products that a candidate model suggested. Products with no sales yet are still missed.
+- It learns from purchases, not from what customers saw, so it cannot show that a recommendation caused a sale.
+- The route was suggested by the test-week and validation results. The week of 2020-09-09 was also used to choose the ranker's settings, so the three earlier weeks are the cleaner evidence.
+- The bootstrap treats customers as independent and covers only four late-summer weeks, so it says nothing about other seasons.
+- Scores only cover customers who bought something in the week being scored.
+- It is slower and harder to explain than the hybrid. It is only worth using if it clearly beats the hybrid on the test week.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+bash scripts/download_data.sh
+python scripts/prepare_data.py
+python scripts/run_ranker.py    # test-week comparison, about 10 minutes on a laptop
+python scripts/backtest.py      # four earlier weeks, about 5 minutes
+```
+
+## Questions to be ready for
+
+- **Why two stages?** Scoring every product for every customer is too slow. Simple models narrow about 40,000 products to at most 200, then a stronger model orders them.
+- **Why LambdaRank?** The metric depends on order near the top of the list. LambdaRank trains on pairs within one customer's list and weights mistakes near the top more heavily.
+- **Why drop customers with no bought candidate from training?** With no positive example there is no order to learn. They stay in the evaluation.
+- **Why not use the ranker for everyone?** It did worse for customers with no history. Simple age-band trends were better for them.
