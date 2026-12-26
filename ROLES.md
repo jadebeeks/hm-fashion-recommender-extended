@@ -1,14 +1,14 @@
 # Team roles
 
-Five members, five clear areas. Each person owns specific files, works on their own branch, and presents their own part. Fill in the names below once roles are agreed.
+Five members, five clear areas. Each person owns specific files, works on their own branch, and presents their own part.
 
 | # | Role | Name | Branch | Main files owned |
 |---|------|------|--------|------------------|
-| 1 | Data & Evaluation Lead | _____ | `m1-data-eval` | `src/hm_recsys/data.py`, `src/hm_recsys/evaluation.py`, `notebooks/01_eda.ipynb` |
-| 2 | Baselines & New Customers | _____ | `m2-baselines` | `src/hm_recsys/baselines.py`, `notebooks/02_baselines.ipynb` |
-| 3 | Collaborative Filtering | _____ | `m3-collaborative` | `src/hm_recsys/collaborative.py`, `notebooks/03_collaborative_filtering.ipynb` |
-| 4 | Content-Based & New Products | _____ | `m4-content` | `src/hm_recsys/content.py`, `notebooks/04_content_based.ipynb` |
-| 5 | Hybrid, Business Value & Presentation Lead | _____ | `m5-hybrid-business` | `src/hm_recsys/hybrid.py`, `src/hm_recsys/business.py`, `notebooks/05_hybrid_and_business_value.ipynb`, `docs/` |
+| 1 | Data & Evaluation Lead | Avisa Ansari | `m1-data-eval` | `src/hm_recsys/data.py`, `src/hm_recsys/evaluation.py`, `notebooks/01_eda.ipynb` |
+| 2 | Baselines & New Customers | Patrick Morton | `m2-baselines` | `src/hm_recsys/baselines.py`, `notebooks/02_baselines.ipynb` |
+| 3 | Collaborative Filtering | Marie Chikovani | `m3-collaborative` | `src/hm_recsys/collaborative.py`, `notebooks/03_collaborative_filtering.ipynb` |
+| 4 | Content-Based & New Products | Karim Samaan | `m4-content` | `src/hm_recsys/content.py`, `notebooks/04_content_based.ipynb` |
+| 5 | Hybrid, Business Value & Presentation Lead | Jade Beeks | `m5-hybrid-business` | `src/hm_recsys/hybrid.py`, `src/hm_recsys/business.py`, `notebooks/05_hybrid_and_business_value.ipynb`, `docs/` |
 
 Shared by everyone: `src/hm_recsys/base.py` (the common interface; change it only after the team agrees) and `notebooks/00_main_pipeline.ipynb` (owned by Members 1 and 5 together).
 
